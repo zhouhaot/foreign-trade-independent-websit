@@ -1,0 +1,53 @@
+:root{font-size:16px}
+body{font-size:1rem}
+#brandName{font-weight:600}
+.brand small{font-size:.75rem;letter-spacing:.25em;text-indent:.25em}
+#edit{gap:5px;padding:0 11px;height:36px;border-radius:24px;font-size:.875rem;font-weight:600}
+#edit:hover{background:var(--hover-glass)}
+.side #edit{padding:0;width:36px}
+.side #edit span{display:none}
+#editor{width:min(495px,100%);padding:0 26px;color:var(--text)}
+#editor::backdrop{background:#00172d33;backdrop-filter:none}
+#editor .panelbar{height:64px}
+#cancelEdit{font-size:1.5rem}
+.edit-note,#editMsg,fieldset small{font-size:.875rem;color:var(--muted);line-height:1.6}
+.edit-note{margin:16px 0 0}
+fieldset{margin:20px 0;padding:0;border:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;min-width:0}
+fieldset+fieldset{border-top:1px solid var(--edge)}
+legend{padding:0 12px 0 0;margin-bottom:12px;font-weight:650}
+fieldset label{font-size:.875rem;min-width:0;margin:0}
+.full{grid-column:1/-1}
+#editor input,#editor select{display:block;width:100%;min-width:0;height:40px;border-radius:7px;border:1px solid var(--edge);margin:5px 0 0;background:var(--hover);color:var(--text);padding:0 11px;font-size:1rem}
+#editor input[type=range]{height:20px;accent-color:#e07741;padding:0;cursor:pointer}
+select,#editor select{appearance:none;padding-right:31px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-size:5px 5px;background-repeat:no-repeat;background-position:calc(100% - 18px) center,calc(100% - 13px) center}
+#glassValue{float:right;color:var(--accent)}
+.edit-foot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--edge);padding:12px 0 18px}
+#editMsg:not(:empty){margin-bottom:10px;color:var(--accent)}
+.edit-foot .form-actions{margin:0;gap:10px}
+.backup{display:flex;gap:18px;font-size:.875rem;margin:16px 0}
+.backup button{min-height:36px;color:var(--blue)}
+#resetDesign{margin-left:auto;color:var(--accent)}
+.backup button:hover{text-decoration:underline}
+.clientName,.client,.bill b,dd,.small .link{overflow-wrap:anywhere;white-space:normal}
+.clientName{max-width:min(31vw,23ch)}
+.client{max-width:22ch}
+#featured .meta{max-width:39vw}
+#featured .badge{flex:none}
+.rail-top,.kicker .sample,.deck h2 span{font-size:.75rem}
+.facts,.badge,.rail small{font-size:.875rem}
+.hero-actions .primary{padding:0 30px}
+@media(max-width:1150px){td,th{font-size:.8125rem}.client{max-width:16ch}}
+@media(max-width:960px){.client{max-width:none}.meta{gap:8px}.deck h2 span{display:none}}
+@media(max-width:700px){
+ #featured .meta,.clientName{max-width:100%}
+ .clientName{max-width:64%}
+ .hero-actions .primary{padding:0 18px}
+ #editor{padding-inline:16px}
+ .queue,.tabs button,.actions{font-size:.8125rem}
+ .queue .client{max-width:42vw}
+ .backup{gap:10px}
+ fieldset{gap:10px}
+ #dock{gap:4px}
+ .rail small{font-size:.8125rem}
+}
+@media(max-width:380px){.queue,.tabs button,.actions{font-size:.75rem}.brand small{font-size:.75rem}.tabs button{gap:1px}#editor input,#editor select{font-size:.875rem}}
