@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN" data-view="e">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>潮汐 · 套单档案室</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="e.css">
+</head>
+<body>
+<div id="efiles">
+  <header class="e-top">
+    <div class="e-mark"><svg width="35" height="32" viewBox="0 0 40 36" aria-hidden="true"><path d="M1 29 20 3h7L8 29zm11 0L31 3h7L19 29zm11 0 14-19v19z" fill="currentColor"/></svg><strong>潮汐</strong><i></i>套单档案室</div>
+    <nav aria-label="档案状态" id="etabs"></nav>
+    <div class="e-opts"><label class="e-search"><span data-glyph="search"></span><input type="search" autocomplete="off" id="eterm" aria-label="查客户、订单或文件名" placeholder="搜索客户、订单或文件名"><kbd>/</kbd></label>
+      <button type="button" class="e-swap" data-switch title="切换原型" aria-label="切换原型" data-glyph="swap"></button>
+    </div>
+  </header>
+  <main class="e-table">
+    <section class="e-desk" aria-label="套单文件夹">
+      <div class="e-tools">
+        <span id="ecount" aria-live="polite"></span>
+        <div class="e-arrange">
+          <button id="esort" type="button"></button>
+          <div class="e-mode" role="group" aria-label="切换视图">
+          <button id="egrid" aria-pressed="true" aria-label="文件夹视图" data-glyph="grid" title="文件夹视图"></button>
+          <button id="elist" aria-pressed="false" aria-label="明细视图" data-glyph="list" title="明细视图"></button>
+          </div>
+        </div>
+      </div>
+      <div id="eshelf" role="group" aria-label="订单，方向键可切换"></div>
+      <div class="e-floor">
+        <button data-find type="button"><span data-glyph="drop"></span><span>旧件反查</span> <small>拖入旧套单，或选择文件</small><span data-glyph="up"></span></button>
+        <div class="e-hint"><kbd>←</kbd><kbd>→</kbd> 换单 <kbd>Enter</kbd> 打开</div>
+      </div>
+    </section>
+    <aside id="edetail" aria-label="所选套单" aria-live="polite"></aside>
+  </main>
+  <noscript>启用 JavaScript 后才能打开本地档案。</noscript>
+</div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="e.js"></script>
+</body>
+</html>

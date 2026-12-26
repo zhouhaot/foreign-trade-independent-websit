@@ -1,0 +1,82 @@
+{
+  "file": "潮汐三案·第二轮.html",
+  "sha256": "2f52a9b5893556cbd6fa4b48fc3d192f479e48335cb771c284d6c88236cc81bb",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 900,
+      "view": "f",
+      "status": "PASS"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "view": "e",
+      "status": "PASS"
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "view": "d",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "f",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "e",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "d",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "f",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "e",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "d",
+      "status": "PASS"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "view": "f",
+      "status": "PASS"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "view": "e",
+      "status": "PASS"
+    },
+    {
+      "width": 320,
+      "height": 660,
+      "view": "d",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "network": [],
+  "browser": "Edge 159.0.4402.78",
+  "scope": "离线单文件。三案切换、翻票/目录/焦点、同客户筛选、空结果、待批排除、选择文件、合成拖放事件、旧编号回车、两张复核、无效箱数和毛重、双击保存防误送、预览返回、送审后禁止重交、横向溢出。"
+}
