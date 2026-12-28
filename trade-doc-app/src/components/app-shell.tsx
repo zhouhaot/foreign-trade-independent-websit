@@ -48,23 +48,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={`layout ${collapsed ? "sidebar-collapsed" : ""}`}>
       <aside className="sidebar">
-        <Link className="logo" href="/" aria-label="外贸协同工作台">
-          <span className="badge-logo">外</span>
-          <span className="logo-text">外贸协同<small>订单与单证管理</small></span>
+        <Link className="logo" href="/" aria-label="潮汐夜航工作台">
+          <span className="badge-logo" aria-hidden="true">≈</span>
+          <span className="logo-text">潮汐夜航<small>TIDE / NIGHTWATCH</small></span>
         </Link>
         <nav className="nav" aria-label="主导航">
-          <p className="nav-group-label">业务工作区</p>
+
           {accessible ? navItems.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return <Link key={item.href} className={`nav-item ${active ? "active" : ""}`} href={item.href} aria-current={active ? "page" : undefined}><span className="ico"><NavIcon name={item.icon} /></span><span className="nav-label">{item.label}</span></Link>;
           }) : <p className="nav-unavailable">当前岗位未开放销售业务切片</p>}
         </nav>
-        <div className="sidebar-note"><span className="workspace-dot" /><span className="nav-label">业务数据实时读取<small>权限与归属由服务端校验</small></span></div>
+
       </aside>
       <div className="main">
         <header className="topbar">
           <button className="icon-btn" type="button" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "展开导航" : "收起导航"}>☰</button>
-          <div className="breadcrumb"><span>外贸协同</span><span className="sep">/</span><span className="current">{navItems.find((item) => item.href !== "/" && pathname.startsWith(item.href))?.label ?? "工作台"}</span></div>
+          <div className="breadcrumb"><span>潮汐夜航</span><span className="sep">/</span><span className="current">{navItems.find((item) => item.href !== "/" && pathname.startsWith(item.href))?.label ?? "工作台"}</span></div>
           <div className="topbar-right">
             <span className="current-role">{roleLabels[user.role]}</span>
             <div className="user-chip"><span className="avatar">{user.displayName.slice(0, 1)}</span><span><b className="user-account">{user.displayName}</b><small className="user-username">{user.username}</small></span></div>

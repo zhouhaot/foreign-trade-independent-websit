@@ -5,7 +5,7 @@ import { AppShell } from "@/components/app-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "外贸协同｜订单与单证管理",
+  title: "潮汐夜航｜订单与单证管理",
   description: "客户、询盘、报价与订单一体化业务工作区",
 };
 
