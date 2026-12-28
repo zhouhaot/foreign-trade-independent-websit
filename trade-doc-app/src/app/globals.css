@@ -394,3 +394,4 @@ body{background:var(--bg);color:var(--text);font-family:NightSans,NightCJKFallba
 @media(min-width:761px){.night-detail:has(.night-canvas)>.night-detail-hero,.night-detail:has(.night-canvas)>.page-head{display:none}}
 .night-canvas{background-image:radial-gradient(circle,#7692a833 1px,transparent 1.2px),radial-gradient(ellipse at 40% 40%,#1c3442,#0c1922 74%);background-size:18px 18px,cover}
 @media(max-width:760px){.night-row-amount{align-self:start;margin-top:5px}.night-row-progress{grid-column:2;grid-row:1;align-self:end;padding-bottom:5px}.night-row-open{padding:0;align-self:center}}
+@media(max-width:760px){.night-panel:has(.table-wrap) .table td.num{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;white-space:normal;overflow-wrap:anywhere;text-align:right}}
