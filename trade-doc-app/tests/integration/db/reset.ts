@@ -37,7 +37,13 @@ export async function resetDatabase(database: Pick<typeof db, "execute">) {
       order_version,
       order_line,
       idempotency_record,
-      audit_event
+      audit_event,
+      supplier,
+      purchase_order,
+      purchase_order_line,
+      shipment_batch,
+      shipment_allocation,
+      transport_document
     restart identity cascade
   `);
 }
