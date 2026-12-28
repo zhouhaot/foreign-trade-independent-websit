@@ -90,7 +90,7 @@ export async function createPurchase(identity: AuthIdentity, orderId: string, in
   return command(identity,orderId,input.expectedVersion,context,"purchaseCreate",async(tx,order)=>{
     const [vendor] = await tx.select({ id:supplier.id }).from(supplier).where(and(eq(supplier.id,input.supplierId),eq(supplier.enabled,true))).limit(1);
     if (!vendor) throw new ApiError(422,"INVALID_SUPPLIER","供应商不存在或已停用");
-    const [currency] = await tx.select({ code:currencyCatalog.code }).from(currencyCatalog).where(and(eq(currencyCatalog.code,input.purchaseCurrency),eq(currencyCatalog.enabled,true))).limit(1);
+    const [currency] = await tx.select({ code:currencyCatalog.code }).from(currencyCatalog).where(and(eq(currencyCatalog.code,input.purchaseCurrency),eq(currencyCatalog.enabled,true),eq(currencyCatalog.amountScale,2))).limit(1);
     if (!currency) throw new ApiError(422,"INVALID_CURRENCY","采购币种不可用");
     const lines = await tradeLines(tx,order);
     const seen = new Set<string>();

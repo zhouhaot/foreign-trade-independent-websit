@@ -33,6 +33,10 @@ describe.skipIf(!enabled)("fulfillment on real PostgreSQL",()=>{
   async function batch(batchNo:string,expectedVersion:number){const input={batchNo,expectedVersion,remark:""};return service.createBatch(identity,orderId,input,ctx("shipmentCreate",`/api/v1/orders/${orderId}/shipments`,input));}
   async function allocate(id:string,orderLineId:string,quantity:string,expectedOrderVersion:number,expectedVersion:number){const input={orderLineId,quantity,expectedOrderVersion,expectedVersion};return service.allocateBatch(identity,orderId,id,input,ctx("shipmentAllocate",`/api/v1/orders/${orderId}/shipments/${id}/allocations`,input));}
   async function ship(id:string,expectedOrderVersion:number,expectedVersion:number){const input={expectedOrderVersion,expectedVersion,shippedOn:"2026-01-12"};return service.shipBatch(identity,orderId,id,input,ctx("shipmentShip",`/api/v1/orders/${orderId}/shipments/${id}/ship`,input));}
+  it("rejects unsupported currency scales for purchase amounts",async()=>{
+    const input={...purchase([{orderLineId:lineIds[0]!,quantity:"1.00",unitPrice:"1.50"}]),purchaseCurrency:"JPY"};
+    await expect(service.createPurchase(identity,orderId,input,pctx(input))).rejects.toMatchObject({status:422,code:"INVALID_CURRENCY"});
+  });
   it("exposes stable owned line IDs for purchase and shipment allocation",async()=>{
     expect(await service.getFulfillmentLines(identity,orderId)).toEqual([
       expect.objectContaining({id:lineIds[0],lineNo:1,quantity:"1.00"}),
