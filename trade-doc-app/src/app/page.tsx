@@ -1,53 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/components/auth";
-import { EmptyState, ErrorPanel, LoadingState, PageHeader, StatusTag } from "@/components/ui";
-import type { Customer, Inquiry, Order, Page, Quote } from "@/lib/contracts";
-import { businessNo, formatMoney, roleLabels } from "@/lib/format";
+import { EmptyState, ErrorPanel, LoadingState, PageHeader } from "@/components/ui";
+import type { Inquiry, Order, Page, Quote } from "@/lib/contracts";
+import { businessNo, formatMoney } from "@/lib/format";
 import { useResource } from "@/lib/use-resource";
 
 export default function HomePage() {
-  const { user } = useAuth();
-  const customers = useResource<Page<Customer>>("/customers?page=1&pageSize=1&q=");
-  const inquiries = useResource<Page<Inquiry>>("/inquiries?page=1&pageSize=5&q=");
-  const quotes = useResource<Page<Quote>>("/quotes?page=1&pageSize=5&q=");
-  const orders = useResource<Page<Order>>("/orders?page=1&pageSize=5&q=");
-  const error = customers.error ?? inquiries.error ?? quotes.error ?? orders.error;
-  const loading = !customers.data && !inquiries.data && !quotes.data && !orders.data && (customers.loading || inquiries.loading || quotes.loading || orders.loading);
-  const awaiting = quotes.data?.items.filter((quote) => quote.status === "AWAITING_CUSTOMER").length ?? 0;
-  const following = inquiries.data?.items.filter((inquiry) => inquiry.status === "FOLLOWING").length ?? 0;
-
+  const orders = useResource<Page<Order>>( "/orders?page=1&pageSize=20&q=");
+  const inquiries = useResource<Page<Inquiry>>("/inquiries?page=1&pageSize=20&q=");
+  const quotes = useResource<Page<Quote>>("/quotes?page=1&pageSize=20&q=");
+  const error = orders.error ?? inquiries.error ?? quotes.error;
+  const loading = !orders.data && !inquiries.data && !quotes.data && (orders.loading || inquiries.loading || quotes.loading);
+  const list = orders.data?.items ?? [];
+  const scope = `最近 ${list.length} 笔`;
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = list.filter((order) => order.deliveryDate >= today).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
+  const alerts = [
+    { title: "异常", count: 0, caption: "当前订单接口未提供异常记录", href: "/orders", tone: "danger" },
+    { title: "交期", count: upcoming.length, caption: `${scope}中待关注交期`, href: "/orders", tone: "gold" },
+    { title: "开船", count: 0, caption: "出运记录暂未接入", href: "/orders", tone: "blue" },
+    { title: "收款", count: list.filter((order) => order.paymentProgress === "UNPAID").length, caption: `${scope}中未收款 · 未标逾期`, href: "/orders", tone: "green" },
+  ];
   return <>
-    <PageHeader title="工作台" description={`${user ? `${user.displayName} · ${roleLabels[user.role]}` : ""}。从当前待办进入业务，所有数据来自服务端实时读取。`} />
-    <ErrorPanel error={error} onRetry={() => { customers.refresh(); inquiries.refresh(); quotes.refresh(); orders.refresh(); }} />
+    <section className="night-hero"><div className="night-hero-inner"><span className="night-overline">OPERATIONS / 业务工作台</span><PageHeader title="工作台" /><div className="night-hero-actions"><Link className="btn btn-primary" href="/orders">查看订单 <span aria-hidden="true">↗</span></Link><Link href="/orders/demo-night" className="night-link">查看演示单据链 →</Link></div></div></section>
+    <ErrorPanel error={error} onRetry={() => { orders.refresh(); inquiries.refresh(); quotes.refresh(); }} />
     {loading ? <LoadingState /> : <>
-      <section className="dashboard-metrics" aria-label="业务概览">
-        <Link className="stat-card" href="/customers"><span className="sc-label">客户总数</span><strong className="sc-value">{customers.data?.total ?? "—"}</strong><span className="sc-foot">{user?.role === "boss" ? "全部授权客户" : "本人客户"}</span></Link>
-        <Link className="stat-card accent-orange" href="/inquiries"><span className="sc-label">最近询盘待报价</span><strong className="sc-value">{following}</strong><span className="sc-foot">最近 {inquiries.data?.items.length ?? 0} 条中的跟进记录</span></Link>
-        <Link className="stat-card accent-blue" href="/quotes"><span className="sc-label">最近待客户确认</span><strong className="sc-value">{awaiting}</strong><span className="sc-foot">报价总数 {quotes.data?.total ?? "—"}</span></Link>
-        <Link className="stat-card accent-green" href="/orders"><span className="sc-label">订单总数</span><strong className="sc-value">{orders.data?.total ?? "—"}</strong><span className="sc-foot">由已确认报价唯一生成</span></Link>
-      </section>
-      <div className="dash-grid">
-        <div className="dash-main">
-          <section className="card recent-orders">
-            <div className="home-card-head"><div><h2>最近订单</h2><p>订单、单证与收款进度分别跟踪</p></div><Link className="home-text-link" href="/orders">全部订单 →</Link></div>
-            {orders.data?.items.length ? (
-              <div className="table-wrap"><table className="table"><thead><tr><th>订单</th><th>客户</th><th>交期</th><th className="num">金额</th><th>进度</th></tr></thead><tbody>
-                {orders.data.items.map((order) => (
-                  <tr key={order.id}>
-                    <td><Link href={"/orders/" + order.id}>{businessNo(order)}</Link></td>
-                    <td>{order.trade.customer.nameCn}</td><td>{order.deliveryDate}</td>
-                    <td className="num">{formatMoney(order.trade.totalAmount, order.trade.currency)}</td>
-                    <td><div className="table-actions"><StatusTag tone="orange">待执行</StatusTag><StatusTag tone="blue">单证未开始</StatusTag></div></td>
-                  </tr>
-                ))}
-              </tbody></table></div>
-            ) : <EmptyState title="暂无订单" description="完成报价确认后，即可生成首张订单。" />}
-          </section>
-        </div>
-        <aside className="dash-side"><section className="card"><h2 className="card-title">业务入口</h2><div className="shortcut-list">{user?.role === "sales" ? <><Link className="shortcut-link" href="/customers/new">新建客户 <span>→</span></Link><Link className="shortcut-link" href="/inquiries/new">记录新询盘 <span>→</span></Link></> : null}<Link className="shortcut-link" href="/inquiries">查看询盘与来源快照 <span>→</span></Link><Link className="shortcut-link" href="/quotes">处理报价与客户确认 <span>→</span></Link></div></section><section className="card workflow-note"><h2 className="card-title">首切片边界</h2><p>报价提交后不可修订；订单只读，不提供直接新建、进度推进、单证制作或收款写入。</p><p>页面按钮仅用于操作体验，实际权限、归属、金额、状态和事务均由服务端执行。</p></section></aside>
-      </div>
+      <div className="night-section-heading"><h2>待办观察</h2><span>仅按当前页订单汇总</span></div>
+      <section className="night-alert-grid" aria-label="待办分类">{alerts.map((item) => <Link className={`night-alert alert-${item.tone}`} href={item.href} key={item.title}><span>{item.title}</span><strong>{item.count}</strong><small>{item.caption}</small></Link>)}</section>
+      <section className="night-panel"><div className="night-section-heading"><h2>订单动态</h2><Link href="/orders">全部订单 →</Link></div>
+        {list.length ? <div className="night-lines">{list.map((order) => <Link className="night-line" key={order.id} href={`/orders/${order.id}`}><span className="night-line-main"><strong>{order.trade.customer.nameCn}</strong><small>{businessNo(order)} · 交期 {order.deliveryDate}</small></span><span className="night-line-money">{formatMoney(order.trade.totalAmount, order.trade.currency)}</span><span className="night-line-status">{order.paymentProgress === "UNPAID" ? "未收款" : order.paymentProgress} <span aria-hidden="true">↗</span></span></Link>)}</div>
+        : <EmptyState title="暂无订单动态" description="已确认报价生成订单后，这里会显示实时记录。" action={<Link className="btn" href="/orders/demo-night">查看独立演示订单</Link>} />}</section>
+      <div className="night-section-heading"><h2>业务入口</h2></div><div className="night-shortcuts"><Link href="/inquiries">询盘 <span>{inquiries.data?.items.filter((item) => item.status === "FOLLOWING").length ?? "—"} 待跟进 ↗</span></Link><Link href="/quotes">报价 <span>{quotes.data?.items.filter((item) => item.status === "AWAITING_CUSTOMER").length ?? "—"} 待确认 ↗</span></Link></div>
     </>}
   </>;
 }
