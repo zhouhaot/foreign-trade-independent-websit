@@ -89,3 +89,5 @@ flowchart LR
 ## 实施门禁
 
 在实现前确认供应商权限、采购确认/退货、批次撤销、运输类型与签发、CI/PL 编号和审批/修订、收款退款/冲销及付款期限来源；另行签订版本化 OpenAPI、追加迁移、真实 PostgreSQL 并发/回滚/越权验收。主管首切片只读不自动获写权，禁止自制自审，管理员不获业务审批权；Demo 样例不是真实数据。
+
+成交行 ID 由 `GET /api/v1/orders/{id}/fulfillment-lines` 提供给本人销售；返回成交行 `id`、`lineNo`、`quantity`，不更改首切片订单响应。

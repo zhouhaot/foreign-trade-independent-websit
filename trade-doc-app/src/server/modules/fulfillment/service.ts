@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { z } from "zod";
 import type { AuthIdentity } from "../../auth";
-import { withTransaction, type DbTransaction } from "../../db";
+import { db, withTransaction, type DbTransaction } from "../../db";
 import { auditEvent, currencyCatalog, idempotencyRecord, orderLine, orderVersion, purchaseOrder, purchaseOrderLine, salesOrder, shipmentAllocation, shipmentBatch, supplier, transportDocument } from "../../db/schema";
 import { ApiError } from "../../shared/errors";
 import { calculateLineAmount, normalizeDecimal } from "../../shared/money";
@@ -74,6 +74,16 @@ async function command(identity: AuthIdentity, orderId: string, expectedOrderVer
     await tx.insert(auditEvent).values({ id:randomUUID(),actorUserId:identity.user.id,operationId,resourceType: operationId.startsWith("purchase") ? "purchase_order" : "shipment_batch",resourceId:result.id,requestId:context.requestId,beforeVersion:result.beforeVersion,afterVersion:result.afterVersion });
     return { data: { id: result.id, orderProgress: progress, orderVersion: order.rowVersion + 1 },status:result.status,replayed:false };
   });
+}
+
+export async function getFulfillmentLines(identity: AuthIdentity, orderId: string) {
+  if (identity.user.role !== "sales") throw new ApiError(403, "FORBIDDEN_ROLE", "当前岗位无权读取履约明细");
+  const orders = await db.select({ versionId: orderVersion.id }).from(salesOrder)
+    .innerJoin(orderVersion, and(eq(orderVersion.orderId, salesOrder.id), eq(orderVersion.versionNo, 1)))
+    .where(and(eq(salesOrder.id, orderId), eq(salesOrder.ownerUserId, identity.user.id))).limit(1);
+  if (!orders[0]) throw new ApiError(404, "NOT_FOUND", "订单不存在或不在当前数据范围");
+  return db.select({ id: orderLine.id, lineNo: orderLine.lineNo, quantity: orderLine.quantity })
+    .from(orderLine).where(eq(orderLine.orderVersionId, orders[0].versionId)).orderBy(asc(orderLine.lineNo));
 }
 
 export async function createPurchase(identity: AuthIdentity, orderId: string, input: PurchaseInput, context: CommandContext) {

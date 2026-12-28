@@ -33,6 +33,13 @@ describe.skipIf(!enabled)("fulfillment on real PostgreSQL",()=>{
   async function batch(batchNo:string,expectedVersion:number){const input={batchNo,expectedVersion,remark:""};return service.createBatch(identity,orderId,input,ctx("shipmentCreate",`/api/v1/orders/${orderId}/shipments`,input));}
   async function allocate(id:string,orderLineId:string,quantity:string,expectedOrderVersion:number,expectedVersion:number){const input={orderLineId,quantity,expectedOrderVersion,expectedVersion};return service.allocateBatch(identity,orderId,id,input,ctx("shipmentAllocate",`/api/v1/orders/${orderId}/shipments/${id}/allocations`,input));}
   async function ship(id:string,expectedOrderVersion:number,expectedVersion:number){const input={expectedOrderVersion,expectedVersion,shippedOn:"2026-01-12"};return service.shipBatch(identity,orderId,id,input,ctx("shipmentShip",`/api/v1/orders/${orderId}/shipments/${id}/ship`,input));}
+  it("exposes stable owned line IDs for purchase and shipment allocation",async()=>{
+    expect(await service.getFulfillmentLines(identity,orderId)).toEqual([
+      expect.objectContaining({id:lineIds[0],lineNo:1,quantity:"1.00"}),
+      expect.objectContaining({id:lineIds[1],lineNo:2,quantity:"0.50"}),
+    ]);
+    await expect(service.getFulfillmentLines(orderIdentity("salesB"),orderId)).rejects.toMatchObject({status:404});
+  });
   it("rejects wrong owner, role, foreign line and preserves frozen snapshot",async()=>{
     const before=(await db.select({snapshot:orderVersion.confirmedSnapshot}).from(orderVersion).where(eq(orderVersion.orderId,orderId)))[0];
     const input=purchase([{orderLineId:lineIds[0]!,quantity:"1.01",unitPrice:"10.00"}]);
