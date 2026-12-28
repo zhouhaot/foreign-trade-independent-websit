@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c10">
+<meta name="description" content="潮汐 · 夜航 V2.4。用顶部、侧边或多标签导航跟进外贸业务，查找单据和处理今日待办。">
+<title>工作台 · 潮汐</title>
+<link id="favicon" rel="icon" type="image/svg+xml" href="../solid.svg">
+<link rel="preload" href="../img/night.webp" as="image">
+<link rel="preload" href="../fonts/garamond-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/sans-sc-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../editions.css">
+<link rel="stylesheet" href="../detail.css">
+<link rel="stylesheet" href="../night.css">
+<link rel="stylesheet" href="./navigation.css">
+<script defer src="./app.js"></script>
+<script defer src="./night.js"></script>
+<script defer src="./ledger.js"></script>
+<script defer src="./dossier.js"></script>
+<script defer src="./navigation.js"></script>
+<script defer src="./editions.js"></script>
+<script defer src="./agent.js"></script>
+</head>
+<body class="night">
+<header id="mast">
+  <div class="wrap bar">
+    <button class="n24 reveal-nav" data-open="drawer" aria-controls="navPanel" aria-haspopup="dialog" aria-expanded="false" aria-label="打开侧边导航"><i data-icon="hamburger"></i></button>
+    <a class="brand" href="#home" aria-label="潮汐，返回工作台"><img width="48" height="44" alt="" src="../solid.svg" id="brand"><span class="n24 wordmark">潮汐</span></a>
+    <button class="n24 fold-nav" data-nav="fold" aria-label="收起侧边导航" title="收起侧边导航"><i data-icon="fold"></i></button>
+    <nav id="primary" aria-label="主导航">
+      <a class="place" href="#home" title="工作台" aria-label="工作台"><i class="n24 side-symbol" data-icon="desk"></i><span>工作台</span></a>
+      <a class="place" href="#archive" title="业务档案" aria-label="业务档案"><i class="n24 side-symbol" data-icon="archive"></i><span>业务档案</span></a>
+      <button class="n24 task-access" data-open="tasks" aria-haspopup="dialog" aria-expanded="false" aria-controls="navPanel"><i class="side-symbol" data-icon="checks"></i><span>今日待办</span><bdi class="task-number">3</bdi></button>
+      <button class="n24 quick-access" data-open="recent" aria-label="快速访问" title="快速访问" aria-haspopup="dialog" aria-expanded="false" aria-controls="navPanel"><i class="side-symbol" data-icon="history"></i><span>快速访问</span><i class="down-arrow" data-icon="caret"></i></button>
+    </nav>
+    <div class="n24" id="sideLinks"></div>
+    <button class="n24 search-launch" data-open="search" aria-haspopup="dialog" aria-expanded="false" aria-controls="navPanel" aria-label="全局搜索" aria-keyshortcuts="Meta+k Control+k" title="全局搜索"><i data-icon="search"></i><span>搜索业务</span></button>
+    <div class="tools">
+      <button class="n24 change-layout" data-open="layout" aria-haspopup="dialog" aria-expanded="false" aria-controls="navPanel"><i data-icon="layoutTop"></i><span>布局</span></button>
+      <span class="n24 appearance-divider"></span>
+      <div id="choose-style" role="group" aria-label="切换设计"></div>
+      <button class="quick-design" data-cmd="styles" aria-haspopup="dialog" aria-label="切换设计"><i data-icon="moon"></i><span id="style-name"></span></button>
+      <span class="divider rule"></span>
+      <button data-cmd="appearance" class="tool" aria-label="调整标志与外观" aria-haspopup="dialog"><i data-icon="swatch"></i></button>
+      <span class="divider"></span>
+      <button data-cmd="about" class="tool help" aria-label="使用帮助" aria-haspopup="dialog"><i data-icon="help"></i></button>
+    </div>
+  </div>
+  <div class="n24" id="workspaceBar"></div>
+</header>
+<div class="n24" id="handDock" role="navigation" aria-label="底部导航"></div>
+<main id="main" tabindex="-1"></main>
+<dialog id="navPanel" aria-labelledby="navPanelTitle"></dialog>
+<dialog id="popup" aria-labelledby="pop-title"></dialog>
+<div class="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

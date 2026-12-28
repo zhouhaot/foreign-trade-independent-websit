@@ -1,0 +1,3 @@
+# dist contains the editable static site.
+!/dist/
+/release/

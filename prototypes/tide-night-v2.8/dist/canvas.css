@@ -1,0 +1,307 @@
+/* Project canvas. HTML holds links and accessible names. Only the connectors use SVG. */
+.night[data-view=canvas]{--map-bar:0px}
+.night #projectMap{
+ height:calc(100vh - var(--map-bar));height:calc(100dvh - var(--map-bar));
+ min-height:320px;display:flex;flex-direction:column;min-width:0;color:var(--nav-text)
+}
+.night .map-heading{
+ display:flex;gap:18px;justify-content:space-between;align-items:center;
+ min-height:80px;padding:13px var(--pad);border-bottom:1px solid var(--line);background:#0b1117;flex:none
+}
+.night .map-heading h1{
+ color:#f5f2ec;font:400 1.62rem/1.25 var(--display);letter-spacing:.04em;outline:none;margin:0;white-space:nowrap
+}
+.night .map-actions{display:flex;align-items:center;gap:22px;white-space:nowrap}
+.night .map-actions a,.night .map-actions .btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;
+ font-weight:400;font-size:.9375rem;letter-spacing:.02em;line-height:1.3
+}
+.night .map-actions .btn{padding:0 17px}
+.night .map-actions a{color:var(--nav-soft)}
+.night .map-actions svg{width:17px;height:17px}
+.night .map-surface{position:relative;min-height:0;isolation:isolate;overflow:hidden;flex:1;background:#0a1118}
+.night .map-stage{
+ position:absolute;inset:0;overflow:clip;outline:0;touch-action:none;overscroll-behavior:contain;cursor:grab;
+ user-select:none;-webkit-user-select:none;background-color:#0a1118;
+ background-image:radial-gradient(circle,#95afc330 1px,transparent 1.1px)
+}
+.night .map-stage:focus-visible{outline:2px solid #dfc38d94;outline-offset:-3px}
+.night .map-world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;overflow:visible}
+.night .map-wires{width:1px;height:1px;position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:0}
+.night .map-wires marker path{stroke:none}
+.night .edge-line{stroke:#6c8395;stroke-width:1.6;fill:none}
+.night .edge-line circle{stroke:#8b9daa;stroke-width:1.5;fill:#132330}
+.night .edge-line.inferred path{stroke:#93b1bd;stroke-dasharray:5 5}
+.night .edge-line.manual path{stroke:#e4bf85;stroke-width:2}
+.night .edge-line.manual circle{stroke:#e4bf85}
+.night .edge-name{
+ position:absolute;left:0;top:0;z-index:1;
+ background:#0a1118;display:inline-flex;gap:5px;align-items:center;justify-content:center;
+ font-size:.875rem;color:#c1d7e5;line-height:1.4;letter-spacing:.015em;
+ min-height:34px;padding:0 8px;border-radius:4px;white-space:nowrap
+}
+.night .edge-name.manual{color:#eccc9a;padding-inline:5px;gap:4px}
+.night .edge-name.manual svg{width:12px}
+.night .edge-name svg{width:15px;height:15px;stroke-width:1.2}
+.night .map-node{
+ position:absolute;inset:0 auto auto 0;display:flex;flex-direction:column;
+ color:#f1f3f7;background:#121d27;border:1px solid #3a4855;z-index:2;cursor:pointer;
+ text-align:left;border-radius:10px;text-decoration:none;overflow:hidden;
+ box-shadow:0 6px 18px #02040738;touch-action:none;
+}
+.night .map-node:focus-visible,.night .edge-name:focus-visible{outline:2px solid #eaca9a;outline-offset:4px}
+.night .map-stage.moving,.night .moving .map-node{cursor:grabbing}
+.night .map-node.held{z-index:4;border-color:#e3c087;box-shadow:0 12px 36px #01050888}
+.night .project-code,.night .project-line{display:flex;align-items:center;gap:8px}
+.night .project-code{justify-content:space-between;line-height:1.35}
+.night .project-code bdi,.night .paper-node bdi{font:400 .85rem/1.4 TideCode,monospace;color:#adbdcb;letter-spacing:.02em}
+.night .project-code .stage{margin:0;gap:6px;font-size:.875rem}
+.night .project-code .stage:before{width:5px;height:5px}
+.night .project-line{min-width:0;color:#b9c6d0;font-size:.91rem;line-height:1.4;letter-spacing:.015em}
+.night .project-line svg{width:16px;height:16px;stroke-width:1.55}
+.night .map-node.peer{padding:14px 16px 15px;justify-content:center}
+.night .map-node.peer strong{
+ margin:14px 0 6px;font:500 1.13rem/1.35 var(--body);letter-spacing:-.018em;white-space:nowrap
+}
+.night .map-node.centre{background:#14202a;border-color:#a18c6b;box-shadow:0 10px 38px #03070980}
+.night .node-photo{
+ background-repeat:no-repeat;background-size:cover;background-position:right 48%;
+ width:100%;min-height:0;flex:1;position:relative
+}
+.night .node-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#14202a,transparent 34%)}
+.night .node-photo.airborne{background-image:url('./img/night-air.webp');background-position:right center}
+.night .node-photo.maritime{background-image:url('./img/night.webp')}
+.night .node-photo.harbour{background-image:url('./img/night-port.webp')}
+.night .project-body{padding:8px 18px 17px;flex:none}
+.night .project-body strong{display:block;font:500 1.91rem/1.09 var(--display);letter-spacing:-.014em;margin:10px 0 4px}
+.night .project-price{font-size:1.06rem;line-height:1.4;letter-spacing:.01em;margin-top:10px;color:#f0d6ab}
+.night .paper-node{flex-direction:row;gap:13px;align-items:center;padding:0 15px;background:#101a23}
+.night .document-symbol{display:flex;color:#aac2d7}
+.night .document-symbol svg{width:21px;height:21px;stroke-width:1.5}
+.night .paper-node strong{display:block;font-size:1rem;font-weight:500;line-height:1.35;margin:0 0 5px}
+.night .paper-node bdi{font-size:.88rem;white-space:nowrap;letter-spacing:0}
+.night .paper-node[data-node=dv2] .document-symbol{color:#e9c695}
+.night .map-controls{
+ box-shadow:0 4px 22px #03070c44;border:1px solid #374451;
+ position:absolute;z-index:4;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ border-radius:8px;background:#131e28;color:#c4ced8;display:flex;align-items:center;gap:1px;padding:3px
+}
+.night .map-controls button{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:42px;min-height:40px;border-radius:5px;
+ font-size:.9rem;letter-spacing:.01em;white-space:nowrap
+}
+.night .map-controls [data-map=actual]{min-width:57px;font-variant-numeric:tabular-nums}
+.night .map-controls [data-map=arrange]{padding:0 13px}
+.night .map-controls svg{width:18px;height:18px;stroke-width:1.65}
+.night .map-controls i{width:1px;height:17px;background:var(--stroke);margin:0 4px}
+.night .map-controls button:focus-visible{outline-offset:-2px}
+.night #projectMap[data-orientation=vertical] .peer{padding:10px 15px}
+.night #projectMap[data-orientation=vertical] .peer strong{margin:4px 0;font-size:1.03rem}
+.night #projectMap[data-orientation=vertical] .project-body{padding-block:6px 11px}
+.night #projectMap[data-orientation=vertical] .project-body strong{font-size:1.65rem;margin:4px 0}
+.night #projectMap[data-orientation=vertical] .project-price{margin-top:5px}
+.night #projectMap[data-orientation=vertical] .paper-node{padding-inline:20px;gap:13px}
+.night #projectMap[data-orientation=vertical] .paper-node>span+span{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1}
+.night #projectMap[data-orientation=vertical] .paper-node strong{margin:0}
+.night #projectMap[data-orientation=vertical] .paper-node bdi{font-size:.855rem}
+.night #relationForm>label{font-size:.89rem;line-height:1.45;color:var(--nav-sub)}
+.night .relation-select{position:relative;margin-top:7px}
+.night .relation-select>svg{position:absolute;pointer-events:none;top:50%;transform:translateY(-50%);right:14px;width:17px;height:17px;color:#b3bfca}
+.night #relationForm select{
+ width:100%;border-radius:5px;background:#0b131a;border:1px solid #bac8d33d;min-height:47px;
+ color:var(--nav-text);padding:8px 38px 8px 12px;font-size:.97rem;appearance:none;text-overflow:ellipsis
+}
+.night .relation-kind{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:15px 8px;flex-wrap:wrap}
+.night .relation-kind fieldset{display:flex;gap:3px;background:#0b1117;border:1px solid var(--line);border-radius:5px;padding:3px;margin:0}
+.night .relation-kind label{position:relative}
+.night .relation-kind input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.night .relation-kind span{display:block;padding:7px 15px;font-size:.91rem;line-height:1.42;color:#bdc8d4;white-space:nowrap}
+.night .relation-kind input:checked+span{border-radius:3px;background:#2b3134;color:#f4d9af}
+.night .relation-kind input:focus-visible+span{outline:2px solid var(--cue)}
+.night .relation-error{font-size:.9rem;color:#ffc3ab;margin-top:12px}
+.night #relationForm .pop-bottom{gap:15px;display:flex;flex-wrap:wrap}
+.night #relationForm .pop-bottom>span{flex:1}
+.night #relationForm #unlinkProjects{color:#efb5a4}
+.night #relationForm .textlink{font-size:.9rem;min-height:40px}
+@media(hover:hover) and (pointer:fine){
+ .night .map-node:hover{border-color:#8eabc0}
+ .night .map-node.centre:hover{border-color:#e7c085}
+ .night .map-controls button:not(:disabled):hover,.night .edge-name:hover{background:#223444;color:white}
+ .night .map-actions a:hover{color:#fcdfac}
+}
+@media(prefers-reduced-motion:no-preference){
+ .night .map-node{transition:border-color .12s ease,box-shadow .12s ease}
+ .night .map-stage.moving .map-node{transition:none}
+}
+@media(max-width:960px){.night[data-view=canvas]{--map-bar:var(--bar)}}
+@media(max-width:680px){
+ .night .map-heading{min-height:63px;padding:8px var(--pad);gap:6px}
+ .night .map-heading h1{font-size:1.28rem}
+ .night .map-actions{gap:12px}
+ .night .map-actions a,.night .map-actions .btn{gap:6px;min-height:42px;font-size:.89rem}
+ .night .map-actions .btn{padding-inline:10px}
+ .night .map-controls{bottom:max(12px,env(safe-area-inset-bottom))}
+ .night .map-controls button{min-width:42px;min-height:42px}
+ .night .map-controls [data-map=arrange]{padding-inline:10px}
+ .night .map-controls i{margin:0 2px}
+}
+@media(max-width:415px){
+ .night .map-actions a svg{display:none}
+ .night .map-controls button{min-width:38px}
+ .night .map-controls [data-map=actual]{min-width:51px}
+}
+@media(max-width:360px){
+ .night .map-heading h1{font-size:1.14rem}
+ .night .map-actions{gap:10px}
+ .night .map-actions .btn svg{display:none}
+ .night #relationForm .pop-bottom{gap:10px}
+ .night .relation-kind span{padding-inline:11px}
+ .night .map-controls button{min-width:36px}
+ .night .map-controls [data-map=arrange]{padding-inline:8px;gap:6px}
+}
+/* Overview cards on a narrow screen share the same slots as the project wires. */
+.night #projectMap[data-scope=all][data-orientation=vertical] .peer{padding:9px 10px}
+.night #projectMap[data-scope=all][data-orientation=vertical] .peer strong{font-size:1rem;margin:9px 0 5px}
+.night #projectMap[data-scope=all][data-orientation=vertical] .project-code{gap:3px}
+.night #projectMap[data-scope=all][data-orientation=vertical] .project-code bdi{font-size:.805rem;letter-spacing:0}
+.night #projectMap[data-scope=all][data-orientation=vertical] .project-code .stage{gap:4px;font-size:.835rem}
+.night #projectMap[data-scope=all][data-orientation=vertical] .project-line{font-size:.85rem;gap:5px;white-space:nowrap}
+.night #projectMap[data-scope=all][data-orientation=vertical] .project-line svg{display:none}
+.night .edge-line.traced path{stroke:#eed39f;stroke-width:2.4}
+.night .edge-line.traced circle{stroke:#f2d199;fill:#f2d199}
+.night .edge-name.traced{color:#ffdea9}
+@media(forced-colors:active){
+ .night .map-node,.night .map-controls{border-color:ButtonText}
+ .night .edge-line path,.night .edge-line circle{stroke:CanvasText}
+ .night .edge-line.traced path{stroke:Highlight}
+}
+/* A project has one selection control, one document link and one connection point. */
+.night #mapScope[hidden]{display:none}
+.night #projectMap[data-scope=all] .project-node{
+ padding:0;overflow:visible;isolation:isolate;justify-content:stretch;
+ background:#121d27;border-color:#435363;border-radius:9px;
+}
+.night .node-pick{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+ padding:14px 16px 15px;width:100%;height:100%;text-align:left;position:relative;
+ border-radius:inherit;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none
+}
+.night .node-pick .project-code{justify-content:flex-end;min-height:20px}
+.night .node-pick .project-code .stage{white-space:nowrap}
+.night #projectMap[data-scope=all] .node-pick strong{
+ font:500 1.66rem/1.15 var(--display);letter-spacing:-.012em;margin:12px 0 6px;
+ white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+.night .node-pick .project-line{font-size:.9rem;white-space:nowrap}
+.night .node-open{
+ display:inline-flex;align-items:center;gap:5px;
+ position:absolute;top:5px;left:8px;height:40px;padding:0 8px;color:#b5c7d6;
+ border-radius:4px;z-index:2;white-space:nowrap
+}
+.night .node-open bdi{font:400 .84rem/1 TideCode,monospace;letter-spacing:.015em}
+.night .node-open svg{width:14px;height:14px;stroke-width:1.5;color:inherit}
+.night .map-node :is(.node-pick,.node-open):focus-visible{outline:2px solid var(--nav-gold);outline-offset:-3px}
+.night .moving .map-node .node-pick{cursor:grabbing}
+.night .map-surface .node-port{
+ position:absolute;top:0;left:0;z-index:5;display:grid;place-items:center;touch-action:none;
+ width:38px;height:42px;border-radius:50%;cursor:crosshair;outline:none;
+}
+.night .node-port span{
+ width:13px;height:13px;display:grid;place-items:center;border-radius:50%;color:#dcebf9;
+ background:#1b2a37;border:1.5px solid #8fa6b9;box-shadow:0 0 0 3px #0a1118
+}
+.night .node-port svg{width:15px;height:15px;stroke-width:2;opacity:0}
+.night #projectMap[data-scope=all] .project-node[data-emphasis=selected]{
+ background:#1e2429;border-color:#f3cf92;box-shadow:0 0 0 1px #e6be82,0 0 0 5px #ebbe7714,0 9px 27px #02040861
+}
+.night [data-emphasis=selected] .node-open{color:#efd198}
+.night #projectMap[data-scope=all] .project-node[data-emphasis=related]{
+ background:#14222f;border-color:#92b6ce;box-shadow:0 0 0 2px #89aec30a,0 8px 20px #01040752
+}
+.night #projectMap:not([data-connecting]) .project-node[data-emphasis=muted]:not(:hover):not(:focus-within):not(.held){
+ opacity:.65;background:#0f171e;border-color:#2c3b48;box-shadow:none;color:#cedae4
+}
+.night #projectMap:not([data-connecting]) .node-port[data-emphasis=muted]:not(:hover):not(:focus-visible){opacity:.66}
+.night #projectMap:not([data-connecting]) .edge-line[data-emphasis=muted]:not(.traced){opacity:.21}
+.night #projectMap:not([data-connecting]) .edge-name[data-emphasis=muted]:not(:focus-visible):not(:hover){opacity:.65}
+.night .edge-line.inferred[data-emphasis=related] path{stroke:#a1c6db;stroke-width:1.9}
+.night .edge-line.manual[data-emphasis=related] path{stroke:#f1c889;stroke-width:2.4}
+.night .edge-name[data-emphasis=related]{font-weight:500;color:#d1ebfa}
+.night .edge-name.manual[data-emphasis=related]{color:#f2cf94}
+.night :is(.node-port[data-emphasis=selected],.node-port:focus-visible,.node-port[data-link-state]) span,
+.night #projectMap[data-connecting] .node-port span{
+ width:23px;height:23px;background:#344655;border-color:#a7c6dd
+}
+.night :is(.node-port[data-emphasis=selected],.node-port:focus-visible,.node-port[data-link-state]) svg,
+.night #projectMap[data-connecting] .node-port svg{opacity:1}
+.night #projectMap .node-port:is([data-emphasis=selected],[data-link-state=source]) span{
+ background:#efcf9c;border-color:#f9d89d;color:#11191f
+}
+.night .node-port:focus-visible span{outline:2px solid #f6d7a3;outline-offset:3px}
+.night #projectMap[data-connecting] :is(.node-pick,.node-open,.map-stage){cursor:crosshair}
+.night #projectMap[data-connecting] :is(.map-wires .edge-line,.edge-name){opacity:.25}
+.night #projectMap[data-connecting] .project-node:not([data-link-state]){opacity:.84;box-shadow:none;border-color:#526b7c}
+.night #projectMap[data-connecting] .project-node[data-link-state=source]{border-color:#efc588;box-shadow:0 0 0 1px #efc588}
+.night #projectMap[data-connecting] .project-node[data-link-state=target]{
+ background:#1e322f;border-color:#9de3c0;box-shadow:0 0 0 2px #9de3c0,0 0 0 7px #9de3c017
+}
+.night #projectMap[data-connecting] .node-port[data-link-state=target] span{
+ background:#9de3c0;border-color:#b2f4ce;color:#11191f
+}
+.night .wire-draft{pointer-events:none}
+.night .wire-draft path{fill:none;stroke:#f7d096;stroke-width:2.3;stroke-linecap:round}
+.night .wire-draft circle{fill:#f8d7a2;stroke:#101720;stroke-width:1.5}
+.night[data-view=canvas] .notice{bottom:max(83px,calc(env(safe-area-inset-bottom) + 67px));z-index:21}
+.night .relation-sheet .relation-kind{align-items:center;gap:6px 12px}
+.night .relation-kind fieldset{max-width:100%;flex-wrap:wrap}
+.night .relation-kind span{padding:8px 11px}
+.night .relation-kind #swapProjects{margin-left:auto}
+@media(hover:hover) and (pointer:fine){
+ .night #projectMap[data-scope=all] .project-node:not([data-emphasis=selected]):hover{border-color:#97b4ca}
+ .night .project-node:hover+.node-port span,.night .node-port:hover span{
+  background:#445b70;border-color:#bad7e9;width:23px;height:23px
+ }
+ .night .project-node:hover+.node-port svg,.night .node-port:hover svg{opacity:1}
+ .night .node-open:hover{color:#fcdfad;text-decoration:underline;text-underline-offset:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .night #projectMap .project-node,.night #projectMap .node-port,.night #projectMap .edge-name,.night #projectMap .edge-line{
+  transition:opacity .14s ease-out,border-color .12s ease-out,box-shadow .12s ease-out
+ }
+ .night #projectMap[data-connecting] :is(.project-node,.node-port),
+ .night #projectMap .moving .project-node{transition:none}
+}
+.night #projectMap[data-scope=all][data-orientation=vertical] .project-node{padding:0}
+.night #projectMap[data-scope=all][data-orientation=vertical] .node-pick{padding:9px 10px}
+.night #projectMap[data-scope=all][data-orientation=vertical] .node-open{
+ top:0;left:3px;padding:0 7px;gap:3px;height:40px
+}
+.night #projectMap[data-scope=all][data-orientation=vertical] .node-open bdi{font-size:.775rem}
+.night #projectMap[data-scope=all][data-orientation=vertical] .node-open svg{width:12px;height:12px}
+.night #projectMap[data-scope=all][data-orientation=vertical] .node-pick strong{
+ font:500 1.27rem/1.17 var(--display);margin:10px 0 6px;letter-spacing:-.01em
+}
+.night #projectMap[data-scope=all][data-orientation=vertical] .node-port span{box-shadow:0 0 0 2px #0a1118}
+@media(max-width:470px){
+ .night .relation-kind fieldset{display:grid;grid-template-columns:1fr 1fr;width:100%;text-align:center}
+ .night .relation-kind span{padding:10px 6px}
+}
+@media(forced-colors:active){
+ .night #projectMap .project-node[data-emphasis=selected]{outline:3px solid Highlight;outline-offset:3px}
+ .night #projectMap .project-node[data-emphasis=related]{outline:1px dashed Highlight;outline-offset:2px}
+ .night #projectMap .node-port span{border-color:ButtonText}
+}
+/* Compare only the values that can inform this relationship. */
+.night .relation-facts{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ padding:9px 3px 0;gap:4px 10px;color:#c3cfda;font-size:.89rem;line-height:1.5
+}
+.night .relation-facts[hidden]{display:none}
+.night .relation-facts>span{display:inline-flex;align-items:center;white-space:nowrap;gap:5px}
+.night .relation-facts bdi{color:#f1d3a3;font-variant-numeric:tabular-nums}
+.night .relation-facts svg{width:17px;height:17px;color:#acbfce}
+.night .relation-kind fieldset{min-width:0}
+@media(max-width:365px){
+ .night .relation-facts{font-size:.86rem}
+ .night .relation-facts>span:last-child{margin-left:auto}
+}

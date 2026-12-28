@@ -1,0 +1,105 @@
+// DOM-level checks for the release and the portable copy. Run with Node and jsdom 26.
+const {openPage,must,finish,packed}=require('./harness.cjs');
+const btn=(cmd,id)=>`[data-cmd="${cmd}"]${id===undefined?'':`[data-id="${id}"]`}`;
+const task=key=>btn('feature',key);
+const row=key=>`tr[data-record="${key}"]`;
+function mainFlows(width){
+ const {w,doc,q,all,text,click,key,enter,goto}=openPage('#home',width);
+ must(doc.body.classList.contains('night'),'night default');
+ must(text('h1')==='Northbay Living','start with Northbay');
+ must(text('.hero-price').includes('18,600.00')&&text('.copy-id')==='SO-261268','home amount');
+ must(all('.pages button').length===3&&all('.record').length===6,'home tasks and records');
+ must(q('.browse-record').getAttribute('href')==='#record/1268','detail link');
+ click(task('1267'));must(text('h1')==='Aster Supply'&&q('.night-scene.airborne'),'air scene');
+ must(q('.scene-actions a').getAttribute('href')==='#record/1267/compare','compare link');
+ key(task('1267'),'ArrowRight');must(text('h1')==='Mori Works'&&q('.night-scene.harbour'),'keyboard switches to port');
+ key(task('1266'),'ArrowRight');must(q('.night-scene.maritime'),'cycle to ship');
+ click('.density');must(doc.body.dataset.compact==='true','compact view');
+ must(text('.density')==='舒展','restore label');
+ click(task('1267'));must(text('h1')==='Aster Supply','switch while compact');
+ click('.density');must(doc.body.dataset.compact==='false','standard view');
+ key('body','/');must(doc.activeElement===q('#query'),'slash shortcut');
+ enter('#query','宁波');must(all('.record').length===2,'find port');
+ enter('#query','aster 上海');must(all('.record').length===1&&q(row('1267')),'compound search');
+ key('#query','Escape');must(q('#query').value===''&&all('.record').length===6,'ESC clears search');
+ enter('#query','SO-261264');must(q(row('1264'))&&all('.record').length===1,'match order');
+ click(btn('erase'));enter('#query','<b>');must(q('.empty')&&!q('.empty b'),'empty state');
+ click(btn('clear'));must(!q('.empty'),'clear empty');
+ click(btn('sort','price'));must(q('.record').dataset.record==='1266'&&all('.record').length===6,'sort the six recent records');
+ click(btn('sort','price'));must(q('.record').dataset.record==='1264','smallest');
+ click(btn('sort','price'));must(q('.record').dataset.record==='1268','restore sorting');
+ click(btn('sort','date'));must(q('.record').dataset.record==='1266','earliest delivery');
+ click(btn('drop-filter','sort'));
+ click(btn('filters'));must(q('#popup').open,'open filters');must(text('#ledger-filters [type=submit]').includes('6 笔'),'initial preview count');
+ click('input[value=air]');must(text('#ledger-filters [type=submit]').includes('3 笔'),'filtered result count');
+ click('input[value=month]');click('[value="price:desc"]');click('#ledger-filters [type=submit]');
+ must(!q('#popup').open&&all('.record').length===2&&q('.record').dataset.record==='1267','combined filters');
+ click(btn('filters'));click(btn('filter-reset'));click('#ledger-filters [type=submit]');
+ must(all('.record').length===6,'reset filters');
+ click(btn('tab','todo'));must(all('.record').length===3,'three tasks');
+ click(row('1268')+' .act-now');must(q('#popup').open&&text('#popup').includes('鹿特丹'),'bill verification from list');
+ click(btn('close'));must(all('.record').length===3,'cancel preserved data');
+ click(row('1268')+' .act-now');click(btn('approve'));
+ must(all('.record').length===2&&text('.notice').includes('提单已核对'),'complete from list');
+ click(btn('undo-action'));must(all('.record').length===3&&text('h1')==='Northbay Living','undo from list');
+ enter('#query','橡木');
+ goto('#record/1268');
+ must(text('.copy-id')==='SO-261268'&&text('#document h2')==='订单明细','order');
+ must(text('.identity-line').includes('18,600.00')&&q('.brief.maritime'),'same hero on record');
+ must(text('.row-total')==='USD 18,600.00'&&text('#act').includes('核对提单'),'task and amount');
+ click(btn('snapshot'));must(text('#popup').includes('QT-261268 · V2'),'snapshot');
+ click(btn('price'));must(text('.version [aria-pressed=true]')==='V2','snapshot to V2');
+ click(btn('document','0'));must(text('#document h2')==='原始需求','original inquiry');
+ click(btn('document','2'));click(btn('compare'));must(text('.saving').includes('600.00'),'order quote delta');
+ click(btn('document','2'));click('#act .btn');click(btn('approve'));
+ must(text('#act').includes('提单已核对')&&q('#act a').getAttribute('href')==='#record/1267/compare','advance to air quote');
+ click(btn('undo-action'));
+ goto('#home');must(q('#query').value==='橡木'&&all('.record').length===1,'return to filters');
+ goto('#record/1267/compare');
+ must(q('.brief.airborne')&&text('#document h2')==='报价对比','quote comparison deep link');
+ const amounts=all('.comparison td').map(x=>x.textContent);
+ must(amounts.join('|')==='22.80|20.80|−2.00|13,680.00|12,480.00|−1,200.00','quote amounts and unit prices');
+ must(text('.saving').includes('8.77%'),'percentage change');
+ click(btn('version','1'));must(text('.row-total').includes('13,680.00')&&text('#act').includes('历史报价'),'historical quote');
+ must(!q('#act [data-cmd=review]'),'cannot confirm V1');must(text('.hero-price').includes('13,680.00')&&text('.price-origin')==='V1 报价','V1 total in hero');
+ click(btn('latest'));must(text('.row-total').includes('12,480.00')&&text('.hero-price').includes('12,480.00')&&text('.price-origin')==='V2 报价','latest quote');
+ click(btn('version','0'));click('#act .btn');
+ must(text('#popup').includes('QT-261267 · V2')&&text('#popup').includes('12,480.00'),'explicit V2 confirmation');
+ click(btn('approve'));must(text('#act').includes('V2 报价已确认'),'quote approved');
+ goto('#record/1266');must(q('.brief.harbour')&&text('#act').includes('登记收款'),'payment route');
+ click('#act .btn');must(text('#popup').includes('32,400.00'),'payment amount');
+ click(btn('approve'));must(text('#act').includes('收款已登记'),'payment done');
+ goto('#record/1268');click('#act .btn');click(btn('approve'));must(text('#act').includes('返回'),'last task');
+ goto('#home');must(q('#feature.cleared')&&all('.pages button').length===0,'no open tasks');
+ click(btn('reset'));click(btn('doreset'));must(all('.pages button').length===3&&all('.record').length===6,'restore all');
+ goto('#archive');must(all('.record').length===9,'archive');click(btn('sort','price'));must(q('.record').dataset.record==='1262'&&all('.record').length===9,'archive sort');click(btn('drop-filter','sort'));
+ click(btn('tab','done'));must(all('.record').length===3,'completed orders');
+ click(btn('tab','doing'));must(all('.record').length===3,'in progress');
+ goto('#record/1265');must(text('#act').includes('抵达汉堡'),'ocean shipment progress');
+ must(q('.dossier-crumb a').getAttribute('href')==='#archive','return to archive');
+ goto('#home');
+ for(const style of ['snow','flight','classic','night']){
+   click('.quick-design');
+   click('#popup '+btn('design',style));
+   must(doc.body.classList.contains(style),'appearance '+style);
+   if(style==='snow')must(q('.goods').getAttribute('style').includes('url('),'thumbnail source');
+ }
+ click('.quick-design');click('#popup [data-cmd="appearance"]');click('#popup '+btn('mark','wide'));
+ must(q('#brand').src.endsWith('wide.svg'),'alternate mark');
+ click('#popup '+btn('mark','solid'));click('#popup .btn');
+ click('.quick-design');click('#popup '+btn('about'));must(text('#popup').includes('V2.8'),'help');
+ click('#popup .btn');
+}
+for(const width of [1440,390]){
+ mainFlows(width);
+ console.log('Checked routes and interaction logic for',width);
+}
+if(!packed){
+ const {q,text,doc}=openPage('#home',1200,{compact:true,done:['1268']});
+ must(doc.body.dataset.compact==='true'&&text('h1')==='Aster Supply','stored view and tasks');
+ must(text('[data-record="1268"] .stage')==='待开船','stored status');
+ const pref=openPage('?view=compact#home');must(pref.doc.body.dataset.compact==='true','compact URL');
+ const e=openPage('#record/1267/compare');must(e.text('#document h2')==='报价对比','cold comparison URL');
+ const a=openPage('#record/1268');must(a.text('#document h2')==='订单明细','cold detail URL');
+}
+finish();
