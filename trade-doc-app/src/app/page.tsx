@@ -13,19 +13,20 @@ export default function HomePage() {
   const error = orders.error ?? inquiries.error ?? quotes.error;
   const loading = !orders.data && !inquiries.data && !quotes.data && (orders.loading || inquiries.loading || quotes.loading);
   const list = orders.data?.items ?? [];
+  const scope = `最近 ${list.length} 笔`;
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = list.filter((order) => order.deliveryDate >= today).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
   const alerts = [
     { title: "异常", count: 0, caption: "当前订单接口未提供异常记录", href: "/orders", tone: "danger" },
-    { title: "交期", count: upcoming.length, caption: "待关注交货日期", href: "/orders", tone: "gold" },
+    { title: "交期", count: upcoming.length, caption: `${scope}中待关注交期`, href: "/orders", tone: "gold" },
     { title: "开船", count: 0, caption: "出运记录暂未接入", href: "/orders", tone: "blue" },
-    { title: "收款", count: list.filter((order) => order.paymentProgress === "UNPAID").length, caption: "未收款订单 · 未标逾期", href: "/orders", tone: "green" },
+    { title: "收款", count: list.filter((order) => order.paymentProgress === "UNPAID").length, caption: `${scope}中未收款 · 未标逾期`, href: "/orders", tone: "green" },
   ];
   return <>
     <section className="night-hero"><div className="night-hero-inner"><span className="night-overline">OPERATIONS / 业务工作台</span><PageHeader title="工作台" /><div className="night-hero-actions"><Link className="btn btn-primary" href="/orders">查看订单 <span aria-hidden="true">↗</span></Link><Link href="/orders/demo-night" className="night-link">查看演示单据链 →</Link></div></div></section>
     <ErrorPanel error={error} onRetry={() => { orders.refresh(); inquiries.refresh(); quotes.refresh(); }} />
     {loading ? <LoadingState /> : <>
-      <div className="night-section-heading"><h2>待办观察</h2><span>按当前可读取记录汇总</span></div>
+      <div className="night-section-heading"><h2>待办观察</h2><span>仅按当前页订单汇总</span></div>
       <section className="night-alert-grid" aria-label="待办分类">{alerts.map((item) => <Link className={`night-alert alert-${item.tone}`} href={item.href} key={item.title}><span>{item.title}</span><strong>{item.count}</strong><small>{item.caption}</small></Link>)}</section>
       <section className="night-panel"><div className="night-section-heading"><h2>订单动态</h2><Link href="/orders">全部订单 →</Link></div>
         {list.length ? <div className="night-lines">{list.map((order) => <Link className="night-line" key={order.id} href={`/orders/${order.id}`}><span className="night-line-main"><strong>{order.trade.customer.nameCn}</strong><small>{businessNo(order)} · 交期 {order.deliveryDate}</small></span><span className="night-line-money">{formatMoney(order.trade.totalAmount, order.trade.currency)}</span><span className="night-line-status">{order.paymentProgress === "UNPAID" ? "未收款" : order.paymentProgress} <span aria-hidden="true">↗</span></span></Link>)}</div>
