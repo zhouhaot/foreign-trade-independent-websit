@@ -80,7 +80,9 @@ describe.skipIf(!enabled)("fulfillment on real PostgreSQL",()=>{
     await expect(allocate(next.data.id,lineIds[0]!,"0.40",8,1)).resolves.toMatchObject({status:200});
     const document={expectedVersion:2,expectedOrderVersion:9,documentType:"TEST",documentNo:"SYNTHETIC-001"};
     const transport=()=>service.createTransport(identity,orderId,next.data.id,document,ctx("shipmentTransportCreate",`/api/v1/orders/${orderId}/shipments/${next.data.id}/transport-documents`,document));
-    await transport();
+    const registered=await transport();
+    const [event]=await db.select().from(auditEvent).where(and(eq(auditEvent.operationId,"shipmentTransportCreate"),eq(auditEvent.resourceId,registered.data.id)));
+    expect(event?.resourceType).toBe("transport_document");
     await expect(service.createTransport(identity,orderId,next.data.id,{...document,expectedVersion:3,expectedOrderVersion:10},ctx("shipmentTransportCreate",`/api/v1/orders/${orderId}/shipments/${next.data.id}/transport-documents`,{...document,expectedVersion:3,expectedOrderVersion:10}))).rejects.toMatchObject({status:409});
   });
   it("ships only real allocations and never jumps the final unpaid stages",async()=>{

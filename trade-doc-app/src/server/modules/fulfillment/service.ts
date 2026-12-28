@@ -71,7 +71,7 @@ async function command(identity: AuthIdentity, orderId: string, expectedOrderVer
     const updated = await tx.update(salesOrder).set({ orderProgress: progress, updatedAt: new Date(), rowVersion: order.rowVersion + 1 }).where(and(eq(salesOrder.id,order.id),eq(salesOrder.ownerUserId,identity.user.id),eq(salesOrder.rowVersion,expectedOrderVersion))).returning({ id: salesOrder.id });
     if (updated.length !== 1) conflict("订单版本已变化",order.rowVersion);
     await tx.insert(idempotencyRecord).values({ id:randomUUID(),actorUserId:identity.user.id,idempotencyKey:context.idempotencyKey,operationId,requestHash:context.requestHash,resourceId:result.id,responseStatus:result.status,createdAt:new Date() });
-    await tx.insert(auditEvent).values({ id:randomUUID(),actorUserId:identity.user.id,operationId,resourceType: operationId.startsWith("purchase") ? "purchase_order" : "shipment_batch",resourceId:result.id,requestId:context.requestId,beforeVersion:result.beforeVersion,afterVersion:result.afterVersion });
+    await tx.insert(auditEvent).values({ id:randomUUID(),actorUserId:identity.user.id,operationId,resourceType: operationId.startsWith("purchase") ? "purchase_order" : operationId === "shipmentTransportCreate" ? "transport_document" : "shipment_batch",resourceId:result.id,requestId:context.requestId,beforeVersion:result.beforeVersion,afterVersion:result.afterVersion });
     return { data: { id: result.id, orderProgress: progress, orderVersion: order.rowVersion + 1 },status:result.status,replayed:false };
   });
 }
