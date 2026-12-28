@@ -22,7 +22,7 @@ export function orderNodes(order: Order, demo: boolean): NightNode[] {
   const base: NightNode[] = [
     { id: "inquiry", title: "询盘", number: demo ? "INQ-261212" : "—", detail: demo ? "客户需求 · 300 件" : "来源询盘可在报价页查看", href: demo ? undefined : `/quotes/${order.sourceQuoteId}` },
     { id: "quote", title: "报价", number: demo ? "QT-261215 · V2" : `V${order.sourceQuoteSnapshotVersion}`, detail: "客户已确认", tone: "good", href: demo ? undefined : `/quotes/${order.sourceQuoteId}` },
-    { id: "order", title: "订单", number: order.businessNo ?? order.id.slice(0, 8).toUpperCase(), detail: `${order.trade.items.reduce((sum, item) => sum + Number(item.quantity), 0)} 件 · ${order.deliveryDate}`, tone: "good" },
+    { id: "order", title: "订单", number: order.businessNo ?? order.id.slice(0, 8).toUpperCase(), detail: `${order.trade.items.map((item) => `${item.quantity} ${item.product.unit}`).join(" / ")} · ${order.deliveryDate}`, tone: "good" },
   ];
   if (demo) return [...base,
     { id: "purchase", title: "采购", number: "PO-261220", detail: "已采购 240 / 300 件；尚差 60 件", tone: "danger" },
