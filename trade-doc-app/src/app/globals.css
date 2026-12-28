@@ -369,3 +369,4 @@ body{background:var(--bg);color:var(--text);font-family:NightSans,NightCJKFallba
 }
 @media(max-width:760px){.logo-text{display:block}.nav-item{flex-direction:row;font-size:13px}.night-hero{min-height:150px}.night-hero-inner{padding:18px 20px}.night-hero .page-head{margin:9px 0}.night-hero .page-head h1{font-size:38px}.night-section-heading{margin:10px 0}.night-alert{min-height:94px;padding:9px 11px}.night-alert strong{font-size:29px;margin:0}.night-alert small{font-size:11px;line-height:1.2}.night-alert-grid{margin-bottom:16px}}
 @media(max-width:760px){.night-row-select{scroll-margin-top:132px}}
+.night-node-detail a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
