@@ -406,7 +406,7 @@ export const salesOrder = pgTable(
     sourceQuoteId: uuid("source_quote_id").notNull(),
     ownerUserId: uuid("owner_user_id").notNull(),
     orderProgress: varchar("order_progress", { length: 17 })
-      .$type<"PENDING_EXECUTION">()
+      .$type<"PENDING_EXECUTION" | "PURCHASING" | "AWAITING_SHIPMENT" | "SHIPPED">()
       .notNull()
       .default("PENDING_EXECUTION"),
     ...commonColumns(),
@@ -414,6 +414,7 @@ export const salesOrder = pgTable(
   (table) => [
     unique("sales_order_source_quote_id_unique").on(table.sourceQuoteId),
     unique("sales_order_id_source_quote_id_unique").on(table.id, table.sourceQuoteId),
+    unique("sales_order_id_owner_unique").on(table.id, table.ownerUserId),
     foreignKey({
       name: "sales_order_quote_owner_fk",
       columns: [table.sourceQuoteId, table.ownerUserId],
@@ -426,7 +427,7 @@ export const salesOrder = pgTable(
     }),
     check(
       "sales_order_order_progress_check",
-      sql`${table.orderProgress} = 'PENDING_EXECUTION'`,
+      sql`${table.orderProgress} in ('PENDING_EXECUTION', 'PURCHASING', 'AWAITING_SHIPMENT', 'SHIPPED')`,
     ),
     check("sales_order_row_version_check", sql`${table.rowVersion} > 0`),
     index("sales_order_owner_created_id_idx").on(
@@ -460,6 +461,7 @@ export const orderVersion = pgTable(
   (table) => [
     unique("order_version_order_version_no_unique").on(table.orderId, table.versionNo),
     unique("order_version_id_source_quote_id_unique").on(table.id, table.sourceQuoteId),
+    unique("order_version_order_id_id_unique").on(table.orderId, table.id),
     foreignKey({
       name: "order_version_order_quote_fk",
       columns: [table.orderId, table.sourceQuoteId],
@@ -489,6 +491,7 @@ export const orderLine = pgTable(
   },
   (table) => [
     unique("order_line_version_line_no_unique").on(table.orderVersionId, table.lineNo),
+    unique("order_line_version_id_unique").on(table.orderVersionId, table.id),
     unique("order_line_version_quote_line_unique").on(
       table.orderVersionId,
       table.sourceQuoteLineId,
@@ -573,3 +576,116 @@ export const auditEvent = pgTable(
     ),
   ],
 );
+
+export const supplier = pgTable("supplier", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  nameEn: varchar("name_en", { length: 200 }).notNull(),
+  nameCn: varchar("name_cn", { length: 200 }),
+  country: varchar("country", { length: 100 }),
+  contact: varchar("contact", { length: 200 }),
+  enabled: boolean("enabled").notNull().default(true),
+  ...commonColumns(),
+}, (t) => [check("supplier_row_version_check", sql`${t.rowVersion} > 0`)]);
+
+export const purchaseOrder = pgTable("purchase_order", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").notNull(),
+  ownerUserId: uuid("owner_user_id").notNull(),
+  orderVersionId: uuid("order_version_id").notNull(),
+  supplierId: uuid("supplier_id").notNull().references(() => supplier.id),
+  purchaseCurrency: varchar("purchase_currency", { length: 3 }).notNull().references(() => currencyCatalog.code),
+  status: varchar("status", { length: 10 }).$type<"DRAFT" | "CONFIRMED" | "CANCELLED">().notNull().default("DRAFT"),
+  orderedOn: date("ordered_on"),
+  remark: varchar("remark", { length: 2000 }).notNull().default(""),
+  ...commonColumns(),
+}, (t) => [
+  unique("purchase_order_id_order_version_unique").on(t.id, t.orderId, t.orderVersionId),
+  foreignKey({ name: "purchase_order_owner_fk", columns: [t.orderId, t.ownerUserId], foreignColumns: [salesOrder.id, salesOrder.ownerUserId] }),
+  foreignKey({ name: "purchase_order_version_fk", columns: [t.orderId, t.orderVersionId], foreignColumns: [orderVersion.orderId, orderVersion.id] }),
+  check("purchase_order_status_check", sql`${t.status} in ('DRAFT','CONFIRMED','CANCELLED')`),
+  check("purchase_order_row_version_check", sql`${t.rowVersion} > 0`),
+  index("purchase_order_owner_created_idx").on(t.ownerUserId,t.createdAt,t.id),
+]);
+
+export const purchaseOrderLine = pgTable("purchase_order_line", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  purchaseOrderId: uuid("purchase_order_id").notNull(),
+  orderId: uuid("order_id").notNull(),
+  orderVersionId: uuid("order_version_id").notNull(),
+  orderLineId: uuid("order_line_id").notNull(),
+  lineNo: integer("line_no").notNull(),
+  quantity: numeric("quantity", { precision: 20, scale: 2 }).notNull(),
+  unitPrice: numeric("unit_price", { precision: 20, scale: 2 }).notNull(),
+  lineAmount: numeric("line_amount", { precision: 20, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdBy: uuid("created_by").notNull().references(() => appUser.id),
+}, (t) => [
+  unique("purchase_line_number_unique").on(t.purchaseOrderId,t.lineNo),
+  unique("purchase_line_order_line_unique").on(t.purchaseOrderId,t.orderLineId),
+  foreignKey({ name: "purchase_line_parent_fk", columns: [t.purchaseOrderId,t.orderId,t.orderVersionId], foreignColumns: [purchaseOrder.id,purchaseOrder.orderId,purchaseOrder.orderVersionId] }),
+  foreignKey({ name: "purchase_line_trade_fk", columns: [t.orderVersionId,t.orderLineId], foreignColumns: [orderLine.orderVersionId,orderLine.id] }),
+  check("purchase_line_quantity_check", sql`${t.quantity} > 0`),
+  check("purchase_line_price_check", sql`${t.unitPrice} > 0`),
+  check("purchase_line_amount_check", sql`${t.lineAmount} = ${t.quantity} * ${t.unitPrice}`),
+  index("purchase_line_trade_idx").on(t.orderLineId),
+]);
+
+export const shipmentBatch = pgTable("shipment_batch", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  orderId: uuid("order_id").notNull(),
+  ownerUserId: uuid("owner_user_id").notNull(),
+  orderVersionId: uuid("order_version_id").notNull(),
+  batchNo: varchar("batch_no", { length: 100 }).notNull(),
+  status: varchar("status", { length: 10 }).$type<"DRAFT" | "SHIPPED">().notNull().default("DRAFT"),
+  shippedOn: date("shipped_on"),
+  origin: varchar("origin", { length: 200 }),
+  destination: varchar("destination", { length: 200 }),
+  remark: varchar("remark", { length: 2000 }).notNull().default(""),
+  ...commonColumns(),
+}, (t) => [
+  unique("shipment_batch_no_unique").on(t.orderId,t.batchNo),
+  unique("shipment_batch_order_version_unique").on(t.id,t.orderId,t.orderVersionId),
+  foreignKey({ name: "shipment_batch_owner_fk", columns: [t.orderId,t.ownerUserId], foreignColumns: [salesOrder.id,salesOrder.ownerUserId] }),
+  foreignKey({ name: "shipment_batch_version_fk", columns: [t.orderId,t.orderVersionId], foreignColumns: [orderVersion.orderId,orderVersion.id] }),
+  check("shipment_batch_status_check", sql`${t.status} in ('DRAFT','SHIPPED')`),
+  check("shipment_batch_shipped_date_check", sql`${t.status} = 'DRAFT' or ${t.shippedOn} is not null`),
+  check("shipment_batch_row_version_check", sql`${t.rowVersion} > 0`),
+  index("shipment_batch_owner_created_idx").on(t.ownerUserId,t.createdAt,t.id),
+]);
+
+export const shipmentAllocation = pgTable("shipment_allocation", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  shipmentBatchId: uuid("shipment_batch_id").notNull(),
+  orderId: uuid("order_id").notNull(),
+  orderVersionId: uuid("order_version_id").notNull(),
+  orderLineId: uuid("order_line_id").notNull(),
+  quantity: numeric("quantity", { precision: 20, scale: 2 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  createdBy: uuid("created_by").notNull().references(() => appUser.id),
+}, (t) => [
+  unique("shipment_allocation_batch_line_unique").on(t.shipmentBatchId,t.orderLineId),
+  unique("shipment_allocation_batch_id_unique").on(t.shipmentBatchId,t.id),
+  foreignKey({ name: "shipment_allocation_parent_fk", columns: [t.shipmentBatchId,t.orderId,t.orderVersionId], foreignColumns: [shipmentBatch.id,shipmentBatch.orderId,shipmentBatch.orderVersionId] }),
+  foreignKey({ name: "shipment_allocation_trade_fk", columns: [t.orderVersionId,t.orderLineId], foreignColumns: [orderLine.orderVersionId,orderLine.id] }),
+  check("shipment_allocation_quantity_check", sql`${t.quantity} > 0`),
+  index("shipment_allocation_trade_idx").on(t.orderLineId),
+]);
+
+export const transportDocument = pgTable("transport_document", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  shipmentBatchId: uuid("shipment_batch_id").notNull(),
+  orderId: uuid("order_id").notNull(),
+  orderVersionId: uuid("order_version_id").notNull(),
+  documentType: varchar("document_type", { length: 50 }).notNull(),
+  documentNo: varchar("document_no", { length: 100 }).notNull(),
+  issuedOn: date("issued_on"),
+  status: varchar("status", { length: 10 }).$type<"DRAFT" | "ISSUED">().notNull().default("DRAFT"),
+  remark: varchar("remark", { length: 2000 }).notNull().default(""),
+  ...commonColumns(),
+}, (t) => [
+  unique("transport_document_no_unique").on(t.shipmentBatchId,t.documentType,t.documentNo),
+  foreignKey({ name: "transport_document_parent_fk", columns: [t.shipmentBatchId,t.orderId,t.orderVersionId], foreignColumns: [shipmentBatch.id,shipmentBatch.orderId,shipmentBatch.orderVersionId] }),
+  check("transport_document_status_check", sql`${t.status} in ('DRAFT','ISSUED')`),
+  check("transport_document_row_version_check", sql`${t.rowVersion} > 0`),
+  index("transport_document_order_idx").on(t.orderId),
+]);

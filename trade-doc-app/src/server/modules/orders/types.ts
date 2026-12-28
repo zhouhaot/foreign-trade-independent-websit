@@ -47,7 +47,7 @@ export interface Order {
   customerConfirmationId: string;
   deliveryDate: string;
   trade: TradeSnapshot;
-  orderProgress: "PENDING_EXECUTION";
+  orderProgress: "PENDING_EXECUTION" | "PURCHASING" | "AWAITING_SHIPMENT" | "SHIPPED";
   documentProgress: "NOT_STARTED";
   paymentProgress: "UNPAID";
   createdAt: string;
