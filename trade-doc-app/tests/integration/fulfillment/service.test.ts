@@ -87,6 +87,9 @@ describe.skipIf(!enabled)("fulfillment on real PostgreSQL",()=>{
     await expect(ship(batchA.data.id,4,1)).rejects.toMatchObject({status:409});
     await allocate(batchA.data.id,lineIds[0]!,"1.00",4,1);
     await allocate(batchA.data.id,lineIds[1]!,"0.50",5,2);
+    const tomorrow=new Date(Date.now()+2*86400000).toISOString().slice(0,10);
+    const future={expectedOrderVersion:6,expectedVersion:3,shippedOn:tomorrow};
+    await expect(service.shipBatch(identity,orderId,batchA.data.id,future,ctx("shipmentShip",`/api/v1/orders/${orderId}/shipments/${batchA.data.id}/ship`,future))).rejects.toMatchObject({status:422,code:"FUTURE_SHIPMENT"});
     const shipped=await ship(batchA.data.id,6,3);
     expect(shipped.data.orderProgress).toBe("SHIPPED");
     expect(await db.select().from(shipmentAllocation)).toHaveLength(2);

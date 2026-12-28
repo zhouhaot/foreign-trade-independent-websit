@@ -166,6 +166,7 @@ export async function shipBatch(identity:AuthIdentity,orderId:string,id:string,i
   return command(identity,orderId,input.expectedOrderVersion,context,"shipmentShip",async(tx,order)=>{
     const batch=await lockedBatch(tx,order,id,input.expectedVersion);
     if(batch.status!=="DRAFT") conflict("批次已经发运");
+    if(input.shippedOn > new Date().toISOString().slice(0,10)) throw new ApiError(422,"FUTURE_SHIPMENT","发运日期不能晚于今日");
     if(order.orderProgress!=="AWAITING_SHIPMENT") conflict("采购未齐，不允许发运");
     const lines=await tradeLines(tx,order);
     const allocations=await tx.select({orderLineId:shipmentAllocation.orderLineId,quantity:shipmentAllocation.quantity}).from(shipmentAllocation).where(eq(shipmentAllocation.shipmentBatchId,id));
